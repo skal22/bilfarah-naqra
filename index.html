@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1E3F66">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="بالفرح نقرأ">
+  <title>بالفرح نقرأ — روضة الفرح</title>
+
+  <!-- خطوط عربية عصرية واضحة للأطفال وأولياء الأمور -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- مكتبة Tailwind CSS للتصميم المتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- مكتبة توليد رموز QR الحقيقية لبطاقات القارئ الصغير -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --navy: #1E3F66;
+      --gold: #F4B41A;
+      --teal: #1ABC9C;
+      --bg: #F8FAFC;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      font-family: 'Cairo', 'Tahoma', sans-serif;
+      background-color: var(--bg);
+      color: #1E293B;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* أزرار تفاعلية ثلاثية الأبعاد لطيفة */
+    .btn-3d {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 3px 0 rgba(30, 63, 102, 0.2);
+    }
+    .btn-3d:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    /* بطاقات موحدة */
+    .app-card {
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+
+    /* إخفاء العناصر */
+    .hidden-section {
+      display: none !important;
+    }
+
+    /* حركة ناعمة عند الانتقال بين المشاهد */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .scene-animate {
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    /* تنسيقات الطباعة A4 للشهادات وأوراق العمل */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: fixed;
+        inset: 0;
+        background: #FFFFFF;
+        padding: 20px;
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- منطقة الطباعة المخفية (تُفعّل فقط عند طباعة ورقة عمل أو شهادة أو بطاقة QR) -->
+  <div id="print-area" class="hidden-section"></div>
+
+  <!-- =====================================================================
+       1. الترويسة العلوية (Header)
+       ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-[#1E3F66] text-white border-b-4 border-[#F4B41A] shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="font-black text-[#F4B41A] text-lg sm:text-xl leading-tight">
+          📚 بالفرح نقرأ — روضة الفرح
+        </h1>
+        <p class="text-[11px] sm:text-xs font-bold text-slate-100 mt-0.5">
+          مبادرة «طفل يقرأ» • منطقة مبارك الكبير التعليمية 🇰🇼
+        </p>
+        <p class="text-xs font-extrabold text-white mt-0.5">
+          المديرة المساعدة أ: <span class="text-[#F4B41A]">دلال الختلان</span>
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openModal('install')" class="btn-3d bg-white text-[#1E3F66] font-black text-xs px-3 py-2.5 rounded-xl">
+          📲 تثبيت التطبيق
+        </button>
+        <div class="bg-[#152D4A] border border-[#F4B41A]/40 rounded-xl px-3 py-1.5 text-center">
+          <div class="text-[10px] text-slate-300 font-bold">مجموع النجوم</div>
+          <div class="text-sm font-black text-[#F4B41A]"><span id="total-stars-badge">0</span> ⭐</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. المحتوى الرئيسي (Main)
+       ===================================================================== -->
+  <main class="max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 flex-1">
+
+    <!-- بطاقة قصة الأسبوع وأرشيف القصص -->
+    <section class="rounded-3xl p-4 sm:p-5 text-white border-2 border-[#F4B41A] mb-4 shadow-sm"
+             style="background: linear-gradient(270deg, #1E3F66, #2A5587);">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div id="hero-emoji" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#F4B41A] flex items-center justify-center text-4xl sm:text-5xl shrink-0 shadow">
+          💡
+        </div>
+        <div class="flex-1 min-w-0">
+          <span id="hero-badge" class="inline-block bg-[#1ABC9C] text-white text-xs font-black px-3 py-0.5 rounded-full">
+            قصة الأسبوع الحالية • وزارة التربية
+          </span>
+          <h2 id="hero-title" class="text-xl sm:text-2xl font-black text-[#F4B41A] mt-1"></h2>
+          <p id="hero-narrator" class="text-xs font-bold text-amber-100 mt-0.5"></p>
+          <p id="hero-summary" class="text-xs sm:text-sm font-semibold leading-relaxed text-slate-100 mt-1"></p>
+        </div>
+      </div>
+
+      <!-- أزرار أرشيف القصص السريعة -->
+      <div class="mt-4 pt-3 border-t border-white/20">
+        <div class="text-xs font-black text-[#F4B41A] mb-2">📖 اختر قصة من أرشيف المبادرة:</div>
+        <div id="story-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- شريط التبويبات الرئيسية -->
+    <nav id="main-nav" class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-5 bg-white p-2 rounded-3xl border-2 border-slate-200 shadow-sm">
+      <!-- يتم تعبئتها تلقائياً عبر الجافاسكربت -->
+    </nav>
+
+    <!-- ===================================================================
+         القسم الأول: 🎬 القصة والأسئلة
+         =================================================================== -->
+    <section id="sec-story" class="grid gap-4 md:grid-cols-2">
+      <!-- بطاقة عرض القصة (مشاهد تفاعلية أو فيديو) -->
+      <div class="app-card flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 id="player-title" class="font-black text-[#1E3F66] text-base"></h3>
+            <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button id="btn-mode-scenes" onclick="switchStoryMode('scenes')" class="text-xs font-black px-3 py-1.5 rounded-lg">
+                🖼️ المشاهد
+              </button>
+              <button id="btn-mode-video" onclick="switchStoryMode('video')" class="text-xs font-black px-3 py-1.5 rounded-lg">
+                🎥 الفيديو
+              </button>
+            </div>
+          </div>
+
+          <!-- وضع المشاهد التفاعلية -->
+          <div id="scenes-container">
+            <div id="scene-box" class="scene-animate rounded-2xl border-2 border-[#1E3F66]/20 text-center p-5 min-h-[240px] flex flex-col items-center justify-center"
+                 style="background: linear-gradient(180deg, #F0F5FA, #FFFBEB);">
+              <span id="scene-counter" class="text-xs font-black text-white bg-[#1E3F66] px-3.5 py-1 rounded-full mb-3"></span>
+              <div id="scene-emoji" class="text-5xl sm:text-6xl mb-3"></div>
+              <h4 id="scene-heading" class="font-black text-[#16A085] text-base mb-1.5"></h4>
+              <p id="scene-body" class="font-bold text-[#1E3F66] text-sm sm:text-base leading-relaxed"></p>
+            </div>
+
+            <div class="flex gap-2 mt-3">
+              <button onclick="changeScene(-1)" class="btn-3d flex-1 bg-slate-100 text-[#1E3F66] font-black text-xs py-3 rounded-xl">
+                › المشهد السابق
+              </button>
+              <button id="btn-autoplay" onclick="toggleAutoplay()" class="btn-3d bg-[#F4B41A] text-[#1E3F66] font-black text-xs px-4 py-3 rounded-xl">
+                ▶ تلقائي
+              </button>
+              <button onclick="changeScene(1)" class="btn-3d flex-1 bg-[#1E3F66] text-white font-black text-xs py-3 rounded-xl">
+                المشهد التالي ‹
+              </button>
+            </div>
+          </div>
+
+          <!-- وضع الفيديو -->
+          <div id="video-container" class="hidden-section">
+            <div class="rounded-2xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center relative border-2 border-slate-200">
+              <video id="story-video-tag" controls playsinline class="hidden-section w-full h-full object-contain"></video>
+              <iframe id="story-video-iframe" class="hidden-section w-full h-full" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+              <div id="video-placeholder" class="p-4 text-center">
+                <div class="text-3xl mb-1">🎬</div>
+                <p class="text-[#F4B41A] text-xs font-black">لا يوجد رابط فيديو خارجي مضاف لهذه القصة حالياً</p>
+                <p class="text-slate-300 text-[11px] font-semibold mt-1">يمكنكِ رفع ملف فيديو MP4 من جهازك أو لصق رابط يوتيوب / إنستغرام أدناه</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap gap-2 mt-3">
+              <label class="btn-3d cursor-pointer bg-[#1E3F66] text-white font-black text-xs px-3 py-2.5 rounded-xl shrink-0 text-center">
+                ⬆ رفع MP4
+                <input type="file" accept="video/*" class="hidden-section" onchange="handleLocalVideo(event)">
+              </label>
+              <input id="video-url-input" type="url" placeholder="رابط YouTube أو Instagram أو MP4"
+                     class="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-slate-200 text-xs font-bold focus:border-[#1E3F66] outline-none">
+              <button onclick="applyVideoUrl()" class="btn-3d bg-[#1ABC9C] text-white font-black text-xs px-4 py-2.5 rounded-xl shrink-0">
+                تشغيل
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- صندوق توثيق إتمام القصة للطفل -->
+        <div class="mt-4 bg-[#FFFBEB] border-2 border-[#F4B41A] rounded-2xl p-3.5">
+          <label for="select-student-story" class="block text-xs font-black text-[#1E3F66] mb-1.5">
+            ⭐ سجّل إتمام قراءة ومشاهدة القصة للطفل (+3 نجوم):
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="select-student-story" class="student-dropdown flex-1 px-3 py-2.5 rounded-xl border-2 border-[#F4B41A] bg-white text-sm font-bold text-[#1E3F66]"></select>
+            <button onclick="recordStoryWatched()" class="btn-3d bg-[#1ABC9C] text-white font-black text-sm px-4 py-2.5 rounded-xl shrink-0">
+              أتممت القصة ⭐
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة أسئلة الفهم والقيمة التربوية -->
+      <div class="app-card flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="font-black text-[#1E3F66] text-base">❓ أسئلة الفهم والمناقشة</h3>
+            <span class="text-[11px] font-bold bg-[#E8F8F5] text-[#16A085] px-2.5 py-0.5 rounded-full">تفاعلي</span>
+          </div>
+          <p class="text-xs text-slate-500 font-bold mb-3">ناقش طفلك بعد القصة واختر الإجابة الصحيحة:</p>
+
+          <div id="quiz-container" class="space-y-3"></div>
+        </div>
+
+        <div id="story-moral-box" class="mt-4 bg-[#F0F5FA] border-r-4 border-[#1E3F66] rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-[#1E3F66] leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         القسم الثاني: 🖍️ التلوين وأوراق العمل (A4)
+         =================================================================== -->
+    <section id="sec-color" class="hidden-section">
+      <div class="app-card mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-black text-[#1E3F66] text-base">🖍️ أوراق العمل والتلوين (A4)</h3>
+          <p class="text-xs text-slate-500 font-bold">رسومات خطية واضحة جاهزة للطباعة وتوثيق إنجاز الطفل (+2 نجمة)</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <select id="select-student-color" class="student-dropdown px-3 py-2.5 rounded-xl border-2 border-[#1ABC9C] bg-white text-xs font-bold text-[#1E3F66]"></select>
+          <button onclick="recordColoringDone()" class="btn-3d bg-[#1ABC9C] text-white font-black text-xs px-4 py-2.5 rounded-xl">
+            توثيق التلوين 🎨 (+2 ⭐)
+          </button>
+        </div>
+      </div>
+
+      <div id="worksheets-grid" class="grid gap-4 sm:grid-cols-2"></div>
+    </section>
+
+    <!-- ===================================================================
+         القسم الثالث: 🗣️ التعبير اللغوي وسرد القصة
+         =================================================================== -->
+    <section id="sec-expr" class="hidden-section max-w-2xl mx-auto">
+      <!-- نموذج تسجيل تعبير الطفل (متاح لولي الأمر للإرسال السري إلى ملف الإنجاز) -->
+      <div class="app-card space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-black text-[#1E3F66] text-base">🗣️ التعبير اللغوي وسرد القصة</h3>
+          <span class="bg-[#E8F8F5] text-[#16A085] text-[11px] font-black px-2.5 py-1 rounded-full">🔒 يُحفظ في ملف المعلمة</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-600 mb-1">اسم الطفل / الطفلة:</label>
+          <select id="select-student-expr" class="student-dropdown w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-sm font-bold text-[#1E3F66]"></select>
+        </div>
+
+        <div>
+          <span class="text-xs font-black text-[#1E3F66]">مفردات القصة (انقر لاختيار الكلمات التي استخدمها الطفل):</span>
+          <div id="vocab-chips" class="flex flex-wrap gap-1.5 mt-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-600 mb-1">مفردات إضافية نطقها الطفل:</label>
+          <input id="expr-extra-words" type="text" placeholder="مثال: التعاون، المستشفى، المساعدة..."
+                 class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold focus:border-[#1E3F66] outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-600 mb-1">ملخص سرد الطفل للقصة بأسلوبه:</label>
+          <textarea id="expr-retell" rows="3" placeholder="اكتب هنا كيف عبّر الطفل عن أحداث القصة..."
+                    class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold focus:border-[#1E3F66] outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="btn-record-sim" onclick="toggleRecordingSim()" class="btn-3d bg-white border-2 border-rose-300 text-rose-600 font-black text-xs py-2.5 px-3 rounded-xl">
+            🎙️ تسجيل صوتي (30 ث)
+          </button>
+          <select id="expr-fluency" class="px-3 py-2.5 rounded-xl border-2 border-[#1ABC9C] bg-white text-xs font-black text-[#1E3F66]">
+            <option value="ممتاز">🌟 طلاقة ممتازة (+3 نجوم)</option>
+            <option value="جيد جداً">👍 جيد جداً (+2 نجمة)</option>
+            <option value="متطور">🌱 متطور (+1 نجمة)</option>
+          </select>
+        </div>
+
+        <button onclick="saveExpressionLog()" class="btn-3d w-full bg-[#1E3F66] text-[#F4B41A] font-black text-sm py-3 rounded-2xl">
+          إرسال وحفظ في ملف إنجاز المعلمة ✅
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         القسم الرابع (للمعلمات فقط): 🏆 ملف إنجاز الأطفال التفصيلي
+         =================================================================== -->
+    <section id="sec-port" class="hidden-section space-y-4">
+      <div class="app-card">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 bg-[#FFFBEB] border border-[#F4B41A] text-[#1E3F66] text-[11px] font-black px-2.5 py-0.5 rounded-full mb-1">
+              🔓 وضع المعلمات (خاص)
+            </div>
+            <h3 class="font-black text-[#1E3F66] text-base">🏆 ملف إنجاز أطفال روضة الفرح التفصيلي</h3>
+            <p class="text-xs text-slate-500 font-bold">متابعة القصص، التلوين، المفردات، الإلقاء، الشهادات، وبطاقات QR</p>
+            <p id="recitation-summary" class="text-xs font-black text-[#16A085] mt-1"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="lockTeacherPortfolio()" class="btn-3d bg-[#1E3F66] text-white font-black text-xs px-3.5 py-2 rounded-xl">
+              🔒 قفل ملف الإنجاز
+            </button>
+          </div>
+        </div>
+
+        <!-- أزرار تصفية الفصول -->
+        <div id="classroom-tabs" class="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-100"></div>
+      </div>
+
+      <!-- بطاقات إنجاز الأطفال التفصيلية -->
+      <div id="students-grid" class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+      <!-- سجل مشاركات التعبير اللغوي (خاص بالمعلمات فقط) -->
+      <div class="app-card">
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="font-black text-[#1E3F66] text-base">💬 سجل مشاركات التعبير اللغوي (خاص بالمعلمات)</h4>
+          <span class="text-xs font-black text-[#16A085]" id="expr-logs-count"></span>
+        </div>
+        <div id="expression-logs-list" class="space-y-2.5 overflow-y-auto max-h-[420px] pl-1"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         القسم الخامس (متاح للجميع): ⭐ لوحة نجوم أطفال روضة الفرح
+         =================================================================== -->
+    <section id="sec-stars" class="mt-6">
+      <div class="app-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-black text-[#1E3F66] text-base">⭐ لوحة نجوم أطفال روضة الفرح</h3>
+            <p class="text-xs text-slate-500 font-bold">نجوم التشجيع والتحفيز لأبطالنا القُرّاء</p>
+          </div>
+          <div id="public-stars-tabs" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="public-stars-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       3. التذييل السفلي (Footer)
+       ===================================================================== -->
+  <footer class="bg-white border-t-2 border-slate-200 py-4 px-4 mt-8 text-center">
+    <p class="text-xs font-black text-[#1E3F66]">
+      تطبيق «بالفرح نقرأ» — روضة الفرح • وزارة التربية — دولة الكويت 🇰🇼
+    </p>
+    <div class="mt-2.5 flex flex-wrap justify-center gap-2">
+      <button onclick="openModal('admin')" class="btn-3d bg-[#1E3F66] text-[#F4B41A] font-black text-xs px-4 py-2.5 rounded-xl">
+        👩‍🏫 لوحة المعلمة (إدارة القصص والأطفال وملف الإنجاز)
+      </button>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       4. النوافذ المنبثقة (Modals)
+       ===================================================================== -->
+
+  <!-- أ. نافذة لوحة المعلمة -->
+  <div id="modal-admin" class="modal-backdrop hidden-section fixed inset-0 z-50 items-center justify-center bg-slate-900/75 p-3 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-3xl border-4 border-[#1E3F66] p-5 my-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b">
+        <h3 class="font-black text-[#1E3F66] text-base">👩‍🏫 لوحة إدارة المعلمة</h3>
+        <button onclick="closeModal('admin')" class="text-slate-500 hover:text-slate-800 font-black text-lg px-2">✖</button>
+      </div>
+
+      <!-- شاشة القفل برمز PIN -->
+      <div id="admin-lock-screen" class="text-center max-w-xs mx-auto py-5">
+        <div class="text-4xl mb-2">🔐</div>
+        <p class="text-xs font-bold text-slate-600 mb-3">أدخلي رمز مرور المعلمات</p>
+        <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="10"
+               autocomplete="off"
+               onkeydown="if(event.key==='Enter')unlockAdmin()"
+               class="w-full text-center text-2xl font-black tracking-widest px-3 py-2.5 rounded-2xl border-2 border-slate-300 mb-3 focus:border-[#1E3F66] outline-none">
+        <button onclick="unlockAdmin()" class="btn-3d w-full bg-[#1E3F66] text-[#F4B41A] font-black py-3 rounded-2xl">
+          دخول 🔓
+        </button>
+      </div>
+
+      <!-- لوحة التحكم بعد فتح القفل -->
+      <div id="admin-dashboard" class="hidden-section space-y-4 max-h-[75vh] overflow-y-auto pl-1">
+        <!-- فتح ملف إنجاز الأطفال -->
+        <button onclick="openPortfolioFromAdmin()" class="btn-3d w-full bg-[#F4B41A] text-[#1E3F66] font-black text-sm py-3 rounded-2xl">
+          🏆 فتح ملف إنجاز الأطفال والشهادات وبطاقات QR
+        </button>
+
+        <!-- إضافة قصة جديدة -->
+        <div class="bg-[#F0F5FA] rounded-2xl p-4 space-y-2.5 border border-[#1E3F66]/15">
+          <h4 class="font-black text-[#1E3F66] text-sm">➕ إضافة قصة جديدة (تصبح قصة الأسبوع)</h4>
+          <input id="new-story-title" placeholder="عنوان القصة *" class="w-full px-3 py-2 rounded-xl border bg-white text-xs font-bold">
+          <input id="new-story-narrator" placeholder="إعداد وسرد المعلمة..." class="w-full px-3 py-2 rounded-xl border bg-white text-xs font-bold">
+          <div class="grid grid-cols-3 gap-2">
+            <select id="new-story-emoji" class="px-2 py-2 rounded-xl border bg-white text-sm font-bold">
+              <option value="📖">📖 كتاب</option>
+              <option value="🌟">🌟 نجمة</option>
+              <option value="🌱">🌱 طبيعة</option>
+              <option value="🕊️">🕊️ سلام</option>
+              <option value="🎨">🎨 فنون</option>
+              <option value="🇰🇼">🇰🇼 الكويت</option>
+            </select>
+            <input id="new-story-video" type="url" placeholder="رابط الفيديو (اختياري)" class="col-span-2 px-3 py-2 rounded-xl border bg-white text-xs font-bold">
+          </div>
+          <textarea id="new-story-summary" rows="2" placeholder="ملخص القصة والقيمة التربوية *" class="w-full px-3 py-2 rounded-xl border bg-white text-xs font-bold"></textarea>
+          <input id="new-story-q" placeholder="سؤال فهم للطفل (اختياري)" class="w-full px-3 py-2 rounded-xl border bg-white text-xs font-bold">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            <input id="new-story-a0" placeholder="الإجابة الصحيحة ✓" class="px-2.5 py-2 rounded-xl border-2 border-[#1ABC9C] bg-white text-xs font-bold">
+            <input id="new-story-a1" placeholder="خيار خطأ 1" class="px-2.5 py-2 rounded-xl border bg-white text-xs font-bold">
+            <input id="new-story-a2" placeholder="خيار خطأ 2" class="px-2.5 py-2 rounded-xl border bg-white text-xs font-bold">
+          </div>
+          <button onclick="addNewStory()" class="btn-3d w-full bg-[#1ABC9C] text-white font-black text-xs py-2.5 rounded-xl">
+            نشر كقصة الأسبوع 🚀
+          </button>
+        </div>
+
+        <!-- إضافة طفل جديد -->
+        <div class="bg-[#E8F8F5] rounded-2xl p-4 space-y-2.5 border border-[#1ABC9C]/25">
+          <h4 class="font-black text-[#1E3F66] text-sm">👶 إضافة طفل جديد لقائمة الروضة</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="new-student-name" placeholder="اسم الطفل ثلاثي *" class="sm:col-span-2 px-3 py-2 rounded-xl border bg-white text-xs font-bold">
+            <select id="new-student-class" class="px-2 py-2 rounded-xl border bg-white text-xs font-bold">
+              <option value="ثانية / أول">ثانية / أول</option>
+              <option value="ثانية / ثاني">ثانية / ثاني</option>
+              <option value="ثانية / ثالث">ثانية / ثالث</option>
+              <option value="أولى / أول">أولى / أول</option>
+              <option value="أولى / ثاني">أولى / ثاني</option>
+              <option value="أولى / ثالث">أولى / ثالث</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <select id="new-student-avatar" class="px-3 py-2 rounded-xl border bg-white text-sm">
+              <option value="👧🏻">👧🏻 بنت</option>
+              <option value="👧🏽">👧🏽 بنت 2</option>
+              <option value="👦🏻">👦🏻 ولد</option>
+              <option value="👦🏽">👦🏽 ولد 2</option>
+            </select>
+            <button onclick="addNewStudent()" class="btn-3d flex-1 bg-[#1E3F66] text-[#F4B41A] font-black text-xs py-2 rounded-xl">
+              إضافة الطفل للقائمة ➕
+            </button>
+          </div>
+        </div>
+
+        <!-- إدارة القصص المنشورة -->
+        <div id="admin-stories-list" class="space-y-2"></div>
+
+        <!-- مشاركة البيانات / النسخ الاحتياطي وتغيير الرمز -->
+        <div class="bg-[#FFFBEB] border border-[#F4B41A] rounded-2xl p-3.5 space-y-2.5">
+          <h4 class="font-black text-[#1E3F66] text-xs">💾 مشاركة البيانات والنسخ الاحتياطي بين الأجهزة</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportBackupJSON()" class="btn-3d bg-white border border-[#1E3F66] text-[#1E3F66] font-black text-xs py-2 rounded-xl">
+              📤 تصدير البيانات (JSON)
+            </button>
+            <label class="btn-3d cursor-pointer bg-white border border-[#1ABC9C] text-[#16A085] font-black text-xs py-2 rounded-xl text-center">
+              📥 استيراد بيانات (JSON)
+              <input type="file" accept=".json,application/json" class="hidden-section" onchange="importBackupJSON(event)">
+            </label>
+          </div>
+
+          <div class="flex gap-2 items-center pt-2 border-t border-[#F4B41A]/40">
+            <span class="text-xs font-black text-[#1E3F66] shrink-0">🔑 تغيير الرمز:</span>
+            <input id="new-pin-input" type="password" inputmode="numeric" maxlength="10" placeholder="رمز جديد"
+                   class="flex-1 min-w-0 px-2 py-1.5 rounded-lg border bg-white text-center text-xs font-bold">
+            <button onclick="updateAdminPin()" class="bg-[#1E3F66] text-[#F4B41A] text-xs font-black px-3 py-1.5 rounded-lg">
+              حفظ
+            </button>
+          </div>
+
+          <div class="text-left pt-1">
+            <button onclick="askResetData()" class="text-[11px] text-rose-600 font-bold underline">
+              إعادة ضبط بيانات التطبيق للوضع الافتراضي
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ب. نافذة تثبيت التطبيق على الجوال -->
+  <div id="modal-install" class="modal-backdrop hidden-section fixed inset-0 z-50 items-center justify-center bg-slate-900/75 p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl border-4 border-[#F4B41A] p-5 shadow-2xl">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-black text-[#1E3F66] text-base">📲 تثبيت التطبيق على هاتفك</h3>
+        <button onclick="closeModal('install')" class="font-black text-slate-500">✖</button>
+      </div>
+      <div class="bg-[#F0F5FA] rounded-2xl p-3.5 mb-2.5 text-xs font-bold text-slate-700 leading-relaxed">
+        <b class="text-[#1E3F66] block mb-1">🍎 أجهزة آيفون (متصفح Safari):</b>
+        اضغط على زر المشاركة ⬆ في أسفل الشاشة ← اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ← اضغط <b>إضافة</b>.
+      </div>
+      <div class="bg-[#E8F8F5] rounded-2xl p-3.5 mb-4 text-xs font-bold text-slate-700 leading-relaxed">
+        <b class="text-[#1E3F66] block mb-1">🤖 أجهزة أندرويد (متصفح Chrome):</b>
+        اضغط على النقاط الثلاث ⋮ في الأعلى ← اختر <b>«تثبيت التطبيق»</b> أو <b>«الإضافة إلى الشاشة الرئيسية»</b>.
+      </div>
+      <button onclick="closeModal('install')" class="btn-3d w-full bg-[#1E3F66] text-[#F4B41A] font-black py-2.5 rounded-xl">
+        فهمت 👍
+      </button>
+    </div>
+  </div>
+
+  <!-- ج. نافذة شهادة قارئ متميز -->
+  <div id="modal-cert" class="modal-backdrop hidden-section fixed inset-0 z-50 items-center justify-center bg-slate-900/75 p-3 overflow-y-auto">
+    <div class="bg-white w-full max-w-md rounded-3xl border-4 border-[#F4B41A] p-4 my-auto shadow-2xl">
+      <div id="cert-printable" class="border-4 border-double border-[#1E3F66] rounded-2xl p-5 text-center"
+           style="background: linear-gradient(180deg, #F0F5FA, #FFFFFF, #FFFBEB);">
+        <div class="text-3xl mb-1">🇰🇼📚🏅</div>
+        <p class="text-[11px] font-black text-[#1E3F66]">دولة الكويت • وزارة التربية • منطقة مبارك الكبير التعليمية</p>
+        <h3 class="font-black text-[#1E3F66] text-base mt-0.5">روضة الفرح — «بالفرح نقرأ»</h3>
+        <div class="my-2.5 inline-block bg-[#F4B41A] text-[#1E3F66] font-black text-base px-5 py-1 rounded-full">
+          شهادة قارئ متميز
+        </div>
+        <p class="text-xs font-bold text-slate-600">تُمنح بكل فخر واعتزاز إلى البطل/ة:</p>
+        <h4 id="cert-student-name" class="text-2xl font-black text-[#1E3F66] my-1.5"></h4>
+        <span id="cert-student-class" class="inline-block bg-[#1ABC9C] text-white text-xs font-black px-3 py-0.5 rounded-full mb-2.5"></span>
+        <p class="text-xs font-bold text-slate-700 leading-relaxed">
+          لمشاركته الفاعلة وحبه للقراءة، وإنجاز أوراق التلوين، والتعبير اللغوي المبدع ضمن مبادرة «طفل يقرأ».
+        </p>
+        <div id="cert-metrics" class="mt-3 bg-white border border-slate-200 rounded-xl p-2 text-xs font-black text-[#1E3F66]"></div>
+        <div class="mt-4 pt-2.5 border-t border-slate-300 flex justify-between text-xs font-black text-[#1E3F66]">
+          <span>المديرة المساعدة: أ. دلال الختلان</span>
+          <span>فريق «بالفرح نقرأ»</span>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-3">
+        <button onclick="printElement('cert-printable')" class="btn-3d bg-[#1E3F66] text-[#F4B41A] font-black text-xs px-4 py-2.5 rounded-xl">
+          🖨️ طباعة الشهادة
+        </button>
+        <button onclick="closeModal('cert')" class="bg-slate-200 text-slate-800 font-black text-xs px-4 py-2.5 rounded-xl">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- د. نافذة بطاقة القارئ الصغير QR -->
+  <div id="modal-qr" class="modal-backdrop hidden-section fixed inset-0 z-50 items-center justify-center bg-slate-900/75 p-3 overflow-y-auto">
+    <div class="bg-white w-full max-w-sm rounded-3xl border-4 border-[#1E3F66] p-4 my-auto shadow-2xl">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="font-black text-[#1E3F66] text-base">🪪 بطاقة القارئ الصغير</h3>
+        <button onclick="closeModal('qr')" class="font-black text-slate-500">✖</button>
+      </div>
+      <select id="select-student-qr" class="student-dropdown w-full px-3 py-2 rounded-xl border-2 border-slate-200 text-xs font-bold mb-3" onchange="updateQRCard()"></select>
+
+      <div id="qr-printable" class="rounded-2xl border-4 border-[#1E3F66] p-4 text-center"
+           style="background: linear-gradient(180deg, #F0F5FA, #FFFBEB);">
+        <div class="bg-[#1E3F66] text-[#F4B41A] rounded-xl py-1.5 px-3 mb-2.5 flex justify-between text-xs font-black">
+          <span>بالفرح نقرأ</span>
+          <span class="text-white">روضة الفرح 🇰🇼</span>
+        </div>
+        <h4 id="qr-student-name" class="text-xl font-black text-[#1E3F66]"></h4>
+        <span id="qr-student-class" class="inline-block bg-[#1ABC9C] text-white text-xs font-black px-3 py-0.5 rounded-full my-1.5"></span>
+        <div id="qr-svg-container" class="w-36 h-36 mx-auto bg-white p-2 rounded-2xl border-2 border-slate-200 flex items-center justify-center my-1"></div>
+        <p class="text-[11px] font-bold text-slate-600 mt-2">امسح الرمز بكاميرا الهاتف لفتح التطبيق ⭐</p>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-3">
+        <button onclick="printElement('qr-printable')" class="btn-3d bg-[#1E3F66] text-[#F4B41A] font-black text-xs px-4 py-2.5 rounded-xl">
+          🖨️ طباعة البطاقة
+        </button>
+        <button onclick="closeModal('qr')" class="bg-slate-200 text-slate-800 font-black text-xs px-4 py-2.5 rounded-xl">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- هـ. نافذة معلمات المبادرة -->
+  <div id="modal-teachers" class="modal-backdrop hidden-section fixed inset-0 z-50 items-center justify-center bg-slate-900/75 p-3 overflow-y-auto">
+    <div class="bg-white w-full max-w-sm rounded-3xl border-4 border-[#F4B41A] p-4 my-auto shadow-2xl">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-black text-[#1E3F66] text-base">👩‍🏫 فريق مبادرة «طفل يقرأ»</h3>
+        <button onclick="closeModal('teachers')" class="font-black text-slate-500">✖</button>
+      </div>
+      <div class="rounded-2xl border-2 border-[#1E3F66]/20 p-4 text-center space-y-2.5"
+           style="background: linear-gradient(180deg, #F0F5FA, #FFFBEB);">
+        <div class="text-3xl">📚🌟</div>
+        <div>
+          <div class="text-xs font-black text-[#16A085]">مسؤولة المبادرة</div>
+          <div class="text-lg font-black text-[#1E3F66]">خزنة الضليعي</div>
+        </div>
+        <div class="border-t border-[#1E3F66]/20 pt-2">
+          <div class="text-xs font-black text-[#16A085]">معلمات المبادرة</div>
+          <div class="text-base font-black text-[#1E3F66] mt-0.5">دلال حاجي</div>
+          <div class="text-base font-black text-[#1E3F66]">ياسمين عيسى</div>
+        </div>
+        <div class="border-t border-[#1E3F66]/20 pt-2">
+          <div class="text-xs font-black text-[#16A085]">اللجنة الإعلامية</div>
+          <div class="text-[11px] font-bold text-slate-500 mt-0.5">التوثيق</div>
+          <div class="text-sm font-black text-[#1E3F66]">فاطمة بوكبر • آمنة العنزي</div>
+          <div class="text-[11px] font-bold text-slate-500 mt-1">انستغرام</div>
+          <div class="text-sm font-black text-[#1E3F66]">سارة خليفة</div>
+        </div>
+      </div>
+      <button onclick="closeModal('teachers')" class="btn-3d w-full mt-3 bg-[#1E3F66] text-[#F4B41A] font-black py-2.5 rounded-xl">
+        إغلاق
+      </button>
+    </div>
+  </div>
+
+  <!-- و. نافذة تأكيد مخصصة (بديل آمن عن confirm) -->
+  <div id="modal-confirm" class="modal-backdrop hidden-section fixed inset-0 z-[60] items-center justify-center bg-slate-900/75 p-3">
+    <div class="bg-white w-full max-w-xs rounded-3xl border-4 border-rose-500 p-5 text-center shadow-2xl">
+      <div class="text-3xl mb-2">⚠️</div>
+      <p id="confirm-message" class="text-sm font-black text-[#1E3F66] mb-4"></p>
+      <div class="flex gap-2">
+        <button id="confirm-yes-btn" class="btn-3d flex-1 bg-rose-600 text-white font-black text-xs py-2.5 rounded-xl">نعم، متابعة</button>
+        <button onclick="closeModal('confirm')" class="flex-1 bg-slate-200 text-slate-800 font-black text-xs py-2.5 rounded-xl">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار منبثق أسفل الشاشة (Toast) -->
+  <div id="toast-banner" class="hidden-section fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] bg-[#1E3F66] text-white border-2 border-[#F4B41A] px-4 py-2.5 rounded-2xl text-xs font-black max-w-[92vw] text-center shadow-lg"></div>
+
+
+  <!-- =====================================================================
+       5. البرمجة والبيانات المنظمة (JavaScript)
+       مقسمة بوضوح لتسهيل الإضافة والتعديل مستقبلاً
+       ===================================================================== -->
+  <script>
+    /* =====================================================================
+       [أ] إعدادات التخزين والفصول
+       ===================================================================== */
+    const STORAGE_KEYS = {
+      students: 'bfn_students_v3',
+      stories: 'bfn_stories_v3',
+      logs: 'bfn_logs_v3',
+      pin: 'bfn_pin_v3'
+    };
+
+    const CLASSROOMS = [
+      'الكل',
+      'ثانية / أول',
+      'ثانية / ثاني',
+      'ثانية / ثالث',
+      'أولى / أول',
+      'أولى / ثاني',
+      'أولى / ثالث'
+    ];
+
+    /* =====================================================================
+       [ب] قائمة الأطفال الافتراضية (يمكنكِ إضافة أو تعديل الأسماء هنا بسهولة)
+       ===================================================================== */
+    const DEFAULT_STUDENTS = [
+      { id: 1,  name: 'سارة الحسن',        classroom: 'ثانية / أول',  storiesCount: 1, coloringCount: 2, vocabCount: 6, stars: 6, avatar: '👧🏻', recited: false },
+      { id: 2,  name: 'عبدالله العازمي',   classroom: 'ثانية / أول',  storiesCount: 1, coloringCount: 1, vocabCount: 5, stars: 5, avatar: '👦🏻', recited: false },
+      { id: 3,  name: 'علي العازمي',       classroom: 'ثانية / أول',  storiesCount: 0, coloringCount: 1, vocabCount: 3, stars: 4, avatar: '👦🏽', recited: false },
+      { id: 4,  name: 'علي حلاوة',         classroom: 'ثانية / أول',  storiesCount: 0, coloringCount: 1, vocabCount: 3, stars: 4, avatar: '👦🏻', recited: false },
+      { id: 5,  name: 'بدر الأذينة',       classroom: 'ثانية / أول',  storiesCount: 1, coloringCount: 2, vocabCount: 4, stars: 5, avatar: '👦🏽', recited: true  },
+      { id: 6,  name: 'بشرى',              classroom: 'ثانية / ثاني', storiesCount: 1, coloringCount: 2, vocabCount: 5, stars: 6, avatar: '👧🏽', recited: false },
+      { id: 7,  name: 'زينب',              classroom: 'ثانية / ثاني', storiesCount: 0, coloringCount: 1, vocabCount: 3, stars: 4, avatar: '👧🏻', recited: true  },
+      { id: 8,  name: 'مريم البطي',        classroom: 'ثانية / ثاني', storiesCount: 1, coloringCount: 2, vocabCount: 6, stars: 6, avatar: '👧🏻', recited: false },
+      { id: 9,  name: 'عبداللطيف العميري', classroom: 'ثانية / ثاني', storiesCount: 0, coloringCount: 1, vocabCount: 3, stars: 4, avatar: '👦🏻', recited: false },
+      { id: 10, name: 'زهراء',             classroom: 'ثانية / ثالث', storiesCount: 0, coloringCount: 1, vocabCount: 4, stars: 4, avatar: '👧🏽', recited: true  },
+      { id: 11, name: 'عزام',              classroom: 'ثانية / ثالث', storiesCount: 1, coloringCount: 1, vocabCount: 4, stars: 5, avatar: '👦🏻', recited: true  },
+      { id: 12, name: 'فارس',              classroom: 'أولى / أول',   storiesCount: 0, coloringCount: 1, vocabCount: 3, stars: 4, avatar: '👦🏽', recited: false },
+      { id: 13, name: 'رهف',               classroom: 'أولى / ثاني',  storiesCount: 0, coloringCount: 1, vocabCount: 3, stars: 4, avatar: '👧🏻', recited: false },
+      { id: 14, name: 'دلال الرشيد',       classroom: 'أولى / ثالث',  storiesCount: 1, coloringCount: 2, vocabCount: 5, stars: 6, avatar: '👧🏽', recited: false }
+    ];
+
+    /* =====================================================================
+       [ج] مكتبة القصص المعتمدة (لإضافة قصة جديدة في الكود، انسخي قالب قصة وضعيه هنا)
+       ===================================================================== */
+    const DEFAULT_STORIES = [
+      {
+        id: 'fikra',
+        title: 'قصة الفكرة الشقية',
+        narrator: 'إعداد وسرد المعلمة: عبير العتيبي',
+        emoji: '💡',
+        videoUrl: '', // ضعي رابط يوتيوب أو MP4 مباشر هنا إذا توفر
+        summary: 'رحلة ممتعة تعلّم أطفالنا كيف نحوّل التنافس إلى تعاون مثمر يصنع مكتبة جميلة ونفعاً عاماً للجميع!',
+        moral: 'القيمة التربوية: التعاون والمشاركة يصنعان أشياء نافعة وجميلة للجميع!',
+        vocab: ['التعاون', 'الميناء', 'الرغيف', 'العباءة', 'السفينة', 'المشاركة', 'النفع', 'مكتبة'],
+        scenes: [
+          {
+            emoji: '💡🍞',
+            heading: 'المشهد الأول: أكبر رغيف',
+            body: 'قفزت الفكرة الشقية في المدينة وهمست للخباز: «اصنع أكبر رغيف في المدينة!» فعجن الخباز حتى صارت العجينة أكبر من الطاولة.'
+          },
+          {
+            emoji: '🧵🧥⛵',
+            heading: 'المشهد الثاني: أكبر عباءة وأكبر سفينة',
+            body: 'ثم همست للخياط فخاط أكبر عباءة غطّت الطريق، ولصانع السفن فبنى أكبر سفينة حتى سدّت مدخل الميناء!'
+          },
+          {
+            emoji: '👧🏽🤝✨',
+            heading: 'المشهد الثالث: اقتراح «دانا»',
+            body: 'اقترحت الطفلة «دانا»: بدلاً من أن يعمل كل واحد وحده، لماذا لا نتعاون ونصنع شيئاً نافعاً معاً؟'
+          },
+          {
+            emoji: '📚🛋️⛵',
+            heading: 'المشهد الرابع: النفع العام',
+            body: 'قسّم الخباز الرغيف لأرغفة صغيرة، وحوّل الخياط العباءة لوسائد ومظلات، وصنع صانع السفن مكتبة على شكل سفينة! وهمست الفكرة: «أجمل، أنفع شيء نصنعه معاً».'
+          }
+        ],
+        quiz: [
+          {
+            question: '1. ماذا اقترحت «دانا» على أهل المدينة؟',
+            options: ['أن يتعاونوا ويصنعوا شيئاً نافعاً معاً', 'أن يبنوا سفينة أكبر', 'أن يعمل كل واحد بمفرده'],
+            correct: 0
+          },
+          {
+            question: '2. ماذا صنعوا من العباءة والسفينة بعد التعاون؟',
+            options: ['وسائد ومظلات ومكتبة على شكل سفينة', 'قطاراً وطائرة ورقية', 'خيمة كبيرة'],
+            correct: 0
+          },
+          {
+            question: '3. ما همسة الفكرة الجديدة في النهاية؟',
+            options: ['الأكبر هو الأجمل دائماً', 'أجمل، أنفع شيء نصنعه معاً', 'لا نحتاج إلى التعاون'],
+            correct: 1
+          }
+        ]
+      },
+      {
+        id: 'jaber-hospital',
+        title: 'علي في مستشفى جابر',
+        narrator: 'تأليف: منى المرشاد • تصميم وإخراج: شيماء الصومالي',
+        emoji: '🏥',
+        videoUrl: '', // ضعي رابط الفيديو الخارجي هنا (YouTube أو MP4)
+        summary: 'يتألم علي في بطنه فيذهب مع والديه إلى مستشفى جابر الأحمد. وهناك تساعده البطلة الصغيرة «لمعة» على محاربة الجراثيم، ويقوّي جسمه الطعام الصحي الملون.',
+        moral: 'القيمة التربوية: الطعام الصحي الملون من خضروات وفواكه يقوّي أجسامنا ويحميها من الجراثيم، وزيارة الطبيب وتناول الدواء يساعدان على الشفاء.',
+        vocab: ['المستشفى', 'الطبيب', 'الدواء', 'لمعة', 'الجراثيم', 'الخضروات', 'الفواكه', 'الصحة'],
+        scenes: [
+          {
+            emoji: '🧱😣',
+            heading: 'المشهد الأول: ألم مفاجئ',
+            body: 'كان علي يبني برجاً بالمكعبات، وفجأة أمسك بطنه من الألم وسقطت المكعبات من يده، فأسرع والداه إليه.'
+          },
+          {
+            emoji: '🏥👨‍👩‍👦',
+            heading: 'المشهد الثاني: في مستشفى جابر الأحمد',
+            body: 'ذهب علي مع والديه إلى المستشفى، فحصه الطبيب ووصف له علاجاً، وقال له مبتسماً إنه سيتحسن قريباً.'
+          },
+          {
+            emoji: '💊👩‍⚕️✨',
+            heading: 'المشهد الثالث: الدواء ولمعة',
+            body: 'أعطته الممرضة الدواء، فدخلت «لمعة» جسمه في رحلة للبحث عن مصدر الألم، وانطلقت تلاحق جرثومة هاربة.'
+          },
+          {
+            emoji: '⚔️🦠',
+            heading: 'المشهد الرابع: لمعة تحارب الجراثيم',
+            body: 'سبقت لمعة الجرثومة وحاصرتها، لكن ظهرت جراثيم أخرى، فوجدت لمعة نفسها محاصَرة!'
+          },
+          {
+            emoji: '😢👩',
+            heading: 'المشهد الخامس: متى أعود للعب؟',
+            body: 'تعب علي وسأل أمه بحزن: متى سأعود للعب؟ فطمأنته أمه: قريباً يا عزيزي.'
+          },
+          {
+            emoji: '🥣🥗🍓',
+            heading: 'المشهد السادس: الطعام الملون يهزم الجراثيم',
+            body: 'أحضرت الممرضة حساء الخضروات الدافئ وسلطة فواكه، فأكلها علي بشهية. وفي الداخل امتلأ المكان بالألوان فخافت الجراثيم وهربت، وملأ نور لمعة المكان.'
+          },
+          {
+            emoji: '🏠🍽️',
+            heading: 'المشهد السابع: العودة إلى المنزل',
+            body: 'تحسّن علي وسمح له الطبيب بالعودة للبيت، فعاد إلى مكعباته بنشاط، وعند الطعام اختار الطبق الملون بالألوان مبتسماً.'
+          }
+        ],
+        quiz: [
+          {
+            question: '1. ماذا حدث لعلي وهو يبني برجه؟',
+            options: ['وقع من الكرسي', 'أحسّ بألم في بطنه', 'ضاعت منه لعبته'],
+            correct: 1
+          },
+          {
+            question: '2. إلى أي مستشفى ذهب علي مع والديه؟',
+            options: ['مستشفى جابر الأحمد', 'مستشفى بعيد في بلد آخر', 'لم يذهب إلى المستشفى'],
+            correct: 0
+          },
+          {
+            question: '3. ما الذي جعل الجراثيم تخاف وتهرب؟',
+            options: ['الألعاب والمكعبات', 'النوم طوال اليوم', 'الطعام الصحي الملون من خضروات وفواكه'],
+            correct: 2
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       [د] أوراق العمل والتلوين (SVG)
+       ===================================================================== */
+    const WORKSHEETS = [
+      {
+        title: 'رغيف الخباز ومشاركة الخير',
+        subtitle: 'لوّن الأرغفة الصغيرة التي وزعها الخباز على أهل المدينة',
+        svgInner: '<path d="M55 95H185L168 135H72Z"/><path d="M68 95C68 64 104 64 104 95Z"/><path d="M102 95C102 58 138 58 138 95Z"/><path d="M136 95C136 64 172 64 172 95Z"/>'
+      },
+      {
+        title: 'مكتبة السفينة الجميلة',
+        subtitle: 'لوّن السفينة التي تحولت بالتعاون إلى مكتبة للأطفال',
+        svgInner: '<polygon points="120,24 120,88 172,88"/><polygon points="114,32 114,88 72,88"/><polygon points="48,94 192,94 172,130 68,130"/><rect x="85" y="102" width="12" height="20"/><rect x="105" y="102" width="12" height="20"/><rect x="125" y="102" width="12" height="20"/>'
+      },
+      {
+        title: 'مظلات اللعب ووسائد القراءة',
+        subtitle: 'لوّن المظلة والوسائد المريحة المصنوعة من العباءة الكبيرة',
+        svgInner: '<path d="M55 75Q120 22 185 75Z"/><line x1="120" y1="75" x2="120" y2="132"/><rect x="52" y="110" width="46" height="24" rx="8"/><rect x="142" y="110" width="46" height="24" rx="8"/>'
+      },
+      {
+        title: 'طبق علي الصحي الملون',
+        subtitle: 'لوّن الفواكه والخضروات التي تقوّي أجسامنا وتهزم الجراثيم',
+        svgInner: '<circle cx="120" cy="92" r="56"/><circle cx="120" cy="92" r="42" stroke-dasharray="4,4"/><circle cx="105" cy="82" r="12"/><circle cx="136" cy="84" r="10"/><path d="M104 108 Q120 122 136 108 Z"/>'
+      }
+    ];
+
+    const DEFAULT_LOGS = [
+      {
+        childName: 'سارة الحسن',
+        classroom: 'ثانية / أول',
+        storyTitle: 'قصة الفكرة الشقية',
+        vocab: ['التعاون', 'الميناء', 'مكتبة'],
+        retell: 'عبّرت سارة بطلاقة أن أهل المدينة تعاونوا وصنعوا مكتبة جميلة على شكل سفينة.',
+        fluency: 'ممتاز',
+        hasAudio: true
+      }
+    ];
+
+    /* =====================================================================
+       [هـ] إدارة الحالة والتخزين المحلي (State Management)
+       ===================================================================== */
+    function loadFromStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (err) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    let students = loadFromStorage(STORAGE_KEYS.students, DEFAULT_STUDENTS);
+    let expressionLogs = loadFromStorage(STORAGE_KEYS.logs, DEFAULT_LOGS);
+
+    // دمج القصص الافتراضية المعتمدة مع أي قصص أضافتها المعلمة محلياً
+    let stories = (function () {
+      const saved = loadFromStorage(STORAGE_KEYS.stories, []);
+      const defaultIds = new Set(DEFAULT_STORIES.map(s => s.id));
+      const merged = JSON.parse(JSON.stringify(DEFAULT_STORIES));
+
+      merged.forEach(defStory => {
+        const localMatch = saved.find(s => s.id === defStory.id);
+        if (localMatch && !defStory.videoUrl && localMatch.videoUrl) {
+          defStory.videoUrl = localMatch.videoUrl;
+        }
+      });
+
+      saved.forEach(s => {
+        if (!defaultIds.has(s.id)) merged.unshift(s);
+      });
+      return merged;
+    })();
+
+    function saveAllData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.students, JSON.stringify(students));
+        localStorage.setItem(STORAGE_KEYS.stories, JSON.stringify(stories));
+        localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(expressionLogs));
+      } catch (err) {
+        console.warn('تعذر الحفظ في التخزين المحلي:', err);
+      }
+    }
+
+    // متغيرات التفاعل الحالية
+    let activeStoryId = stories[0].id;
+    let currentSceneIdx = 0;
+    let autoplayTimer = null;
+    let selectedClassroomTab = 'الكل';
+    let selectedVocabSet = new Set();
+    let isRecording = false;
+    let hasRecordedAudio = false;
+    let recordSeconds = 0;
+    let recordInterval = null;
+    let localVideoBlobUrl = null;
+    let isTeacherUnlocked = false; // حالة قفل ملف إنجاز المعلمات
+    let publicStarsTab = 'الكل';
+
+    /* =====================================================================
+       [و] دوال مساعدة عامة (Helpers)
+       ===================================================================== */
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHTML(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function getActiveStory() {
+      return stories.find(s => s.id === activeStoryId) || stories[0];
+    }
+
+    function showToast(message, icon = '⭐') {
+      const el = $('toast-banner');
+      el.textContent = `${icon} ${message}`;
+      el.classList.remove('hidden-section');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => el.classList.add('hidden-section'), 3200);
+    }
+
+    function openModal(name) {
+      const modal = $(`modal-${name}`);
+      if (!modal) return;
+      modal.classList.remove('hidden-section');
+      modal.classList.add('flex');
+      if (name === 'qr') updateQRCard();
+    }
+
+    function closeModal(name) {
+      const modal = $(`modal-${name}`);
+      if (!modal) return;
+      modal.classList.add('hidden-section');
+      modal.classList.remove('flex');
+      if (name === 'admin') {
+        $('admin-lock-screen').classList.remove('hidden-section');
+        $('admin-dashboard').classList.add('hidden-section');
+        $('admin-pin-input').value = '';
+      }
+    }
+
+    function updateTotalStars() {
+      const sum = students.reduce((acc, s) => acc + (s.stars || 0), 0);
+      $('total-stars-badge').textContent = sum;
+    }
+
+    function populateStudentDropdowns() {
+      const optionsHTML = students.map(s =>
+        `<option value="${s.id}">${escapeHTML(s.avatar)} ${escapeHTML(s.name)} — (${escapeHTML(s.classroom)})</option>`
+      ).join('');
+      document.querySelectorAll('.student-dropdown').forEach(select => {
+        const prev = select.value;
+        select.innerHTML = optionsHTML;
+        if (prev && students.some(s => String(s.id) === prev)) {
+          select.value = prev;
+        }
+      });
+    }
+
+    /* =====================================================================
+       [ز] التنقل بين الأقسام الرئيسية
+       ===================================================================== */
+    const NAV_ITEMS = [
+      { id: 'story', label: '🎬 القصة والأسئلة' },
+      { id: 'color', label: '🖍️ التلوين' },
+      { id: 'expr',  label: '🗣️ التعبير اللغوي' },
+      { id: 'port',  label: '🔒 ملف المعلمات' }
+    ];
+
+    function buildNavigation() {
+      const nav = $('main-nav');
+      nav.innerHTML = NAV_ITEMS.map(item => `
+        <button id="nav-btn-${item.id}" onclick="switchSection('${item.id}')"
+                class="font-black text-xs py-2.5 px-2 rounded-2xl transition">
+          ${item.label}
+        </button>
+      `).join('') + `
+        <button onclick="openModal('teachers')"
+                class="font-black text-xs py-2.5 px-2 rounded-2xl bg-[#F4B41A] text-[#1E3F66] hover:brightness-95 transition">
+          👩‍🏫 معلمات المبادرة
+        </button>
+      `;
+      switchSection('story');
+    }
+
+    function switchSection(sectionId) {
+      // حماية قسم ملف الإنجاز التفصيلي: لا يفتح إلا بعد إدخال رمز مرور المعلمة
+      if (sectionId === 'port' && !isTeacherUnlocked) {
+        showToast('ملف الإنجاز التفصيلي خاص بالمعلمات — أدخلي رمز المرور أولاً', '🔐');
+        openModal('admin');
+        return;
+      }
+
+      NAV_ITEMS.forEach(item => {
+        const isActive = item.id === sectionId;
+        $(`sec-${item.id}`).classList.toggle('hidden-section', !isActive);
+        const btn = $(`nav-btn-${item.id}`);
+        if (btn) {
+          btn.className = 'font-black text-xs py-2.5 px-2 rounded-2xl transition ' +
+            (isActive ? 'bg-[#1E3F66] text-white shadow' : 'bg-slate-50 text-[#1E3F66] hover:bg-slate-100');
+        }
+      });
+
+      // إظهار لوحة النجوم العامة دائماً في واجهة أولياء الأمور وإخفاؤها داخل ملف المعلمات التفصيلي
+      $('sec-stars').classList.toggle('hidden-section', sectionId === 'port');
+    }
+
+    function lockTeacherPortfolio() {
+      isTeacherUnlocked = false;
+      const portBtn = $('nav-btn-port');
+      if (portBtn) portBtn.textContent = '🔒 ملف المعلمات';
+      switchSection('story');
+      showToast('تم قفل ملف الإنجاز التفصيلي بنجاح', '🔒');
+    }
+
+    /* =====================================================================
+       [ح] عرض القصص والمشاهد والفيديو والأسئلة
+       ===================================================================== */
+    function renderStoryPills() {
+      $('story-pills').innerHTML = stories.map((st, index) => {
+        const isCurrent = st.id === activeStoryId;
+        return `
+          <button onclick="selectStory('${st.id}')"
+                  class="text-xs px-3.5 py-1.5 rounded-full transition ${isCurrent
+                    ? 'bg-[#F4B41A] text-[#1E3F66] font-black shadow'
+                    : 'bg-white/15 text-white font-bold hover:bg-white/25'}">
+            ${escapeHTML(st.emoji)} ${escapeHTML(st.title)}${index === 0 ? ' (قصة الأسبوع)' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectStory(storyId) {
+      activeStoryId = storyId;
+      currentSceneIdx = 0;
+      stopAutoplay();
+      renderStoryPills();
+      renderActiveStory();
+      renderVocabChips();
+      switchSection('story');
+    }
+
+    function renderActiveStory() {
+      const st = getActiveStory();
+      const isWeekStory = stories[0].id === st.id;
+
+      $('hero-emoji').textContent = st.emoji;
+      $('hero-badge').textContent = isWeekStory
+        ? 'قصة الأسبوع الحالية • وزارة التربية'
+        : 'من أرشيف المبادرة • وزارة التربية';
+      $('hero-title').textContent = st.title;
+      $('hero-narrator').textContent = st.narrator || '';
+      $('hero-summary').textContent = st.summary;
+      $('player-title').textContent = `🎬 ${st.title}`;
+      $('story-moral-box').textContent = `💡 ${st.moral || 'القراءة تفتح أبواب المعرفة!'}`;
+      $('video-url-input').value = st.videoUrl || '';
+
+      renderScene();
+      renderQuiz();
+
+      // التحقق من وجود رابط فيديو خارجي صالح
+      if (st.videoUrl && !st.videoUrl.startsWith('/_blob/')) {
+        switchStoryMode('video');
+        playExternalVideo(st.videoUrl);
+      } else {
+        switchStoryMode('scenes');
+        resetVideoPlayer();
+      }
+    }
+
+    function switchStoryMode(mode) {
+      const isScenes = mode === 'scenes';
+      $('scenes-container').classList.toggle('hidden-section', !isScenes);
+      $('video-container').classList.toggle('hidden-section', isScenes);
+
+      if (!isScenes) stopAutoplay();
+      else $('story-video-tag').pause();
+
+      $('btn-mode-scenes').className = 'text-xs font-black px-3 py-1.5 rounded-lg transition ' +
+        (isScenes ? 'bg-[#1E3F66] text-white' : 'text-[#1E3F66] hover:bg-slate-200');
+      $('btn-mode-video').className = 'text-xs font-black px-3 py-1.5 rounded-lg transition ' +
+        (!isScenes ? 'bg-[#1E3F66] text-white' : 'text-[#1E3F66] hover:bg-slate-200');
+    }
+
+    function renderScene() {
+      const st = getActiveStory();
+      const scenes = st.scenes || [];
+      if (!scenes.length) {
+        $('scene-counter').textContent = 'ملخص القصة';
+        $('scene-emoji').textContent = st.emoji;
+        $('scene-heading').textContent = st.title;
+        $('scene-body').textContent = st.summary;
+        return;
+      }
+
+      if (currentSceneIdx >= scenes.length) currentSceneIdx = 0;
+      const sc = scenes[currentSceneIdx];
+
+      $('scene-counter').textContent = `المشهد ${currentSceneIdx + 1} من ${scenes.length}`;
+      $('scene-emoji').textContent = sc.emoji || st.emoji;
+      $('scene-heading').textContent = sc.heading || st.title;
+      $('scene-body').textContent = sc.body;
+
+      // إعادة تشغيل حركة الظهور الناعمة
+      const box = $('scene-box');
+      box.classList.remove('scene-animate');
+      void box.offsetWidth;
+      box.classList.add('scene-animate');
+    }
+
+    function changeScene(delta) {
+      const total = (getActiveStory().scenes || []).length;
+      if (!total) return;
+      currentSceneIdx = (currentSceneIdx + delta + total) % total;
+      renderScene();
+    }
+
+    function toggleAutoplay() {
+      if (autoplayTimer) {
+        stopAutoplay();
+        return;
+      }
+      $('btn-autoplay').textContent = '⏸ إيقاف';
+      autoplayTimer = setInterval(() => {
+        const total = (getActiveStory().scenes || []).length;
+        if (currentSceneIdx < total - 1) {
+          currentSceneIdx++;
+          renderScene();
+        } else {
+          stopAutoplay();
+        }
+      }, 4500);
+    }
+
+    function stopAutoplay() {
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+      $('btn-autoplay').textContent = '▶ تلقائي';
+    }
+
+    function resetVideoPlayer() {
+      $('story-video-iframe').classList.add('hidden-section');
+      $('story-video-iframe').src = '';
+      $('story-video-tag').classList.add('hidden-section');
+      $('story-video-tag').src = '';
+      $('video-placeholder').classList.remove('hidden-section');
+    }
+
+    function handleLocalVideo(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (localVideoBlobUrl) URL.revokeObjectURL(localVideoBlobUrl);
+      localVideoBlobUrl = URL.createObjectURL(file);
+
+      $('story-video-iframe').classList.add('hidden-section');
+      $('story-video-iframe').src = '';
+      $('video-placeholder').classList.add('hidden-section');
+
+      const vTag = $('story-video-tag');
+      vTag.src = localVideoBlobUrl;
+      vTag.classList.remove('hidden-section');
+      vTag.play().catch(() => {});
+      showToast('تم تشغيل ملف الفيديو من جهازك', '🎬');
+    }
+
+    function applyVideoUrl() {
+      const url = $('video-url-input').value.trim();
+      if (!url) {
+        showToast('الرجاء لصق رابط الفيديو أولاً', '⚠️');
+        return;
+      }
+      getActiveStory().videoUrl = url;
+      saveAllData();
+      playExternalVideo(url);
+      showToast('تم ربط وتشغيل الفيديو بنجاح', '▶️');
+    }
+
+    function playExternalVideo(url) {
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+      const igMatch = url.match(/instagram\.com\/(?:p|reel|tv)\/([\w-]+)/);
+      const iframe = $('story-video-iframe');
+      const vTag = $('story-video-tag');
+
+      $('video-placeholder').classList.add('hidden-section');
+      vTag.pause();
+
+      if (ytMatch) {
+        vTag.classList.add('hidden-section');
+        iframe.src = `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`;
+        iframe.classList.remove('hidden-section');
+      } else if (igMatch) {
+        vTag.classList.add('hidden-section');
+        iframe.src = `https://www.instagram.com/p/${igMatch[1]}/embed`;
+        iframe.classList.remove('hidden-section');
+      } else {
+        iframe.classList.add('hidden-section');
+        iframe.src = '';
+        vTag.src = url;
+        vTag.classList.remove('hidden-section');
+        vTag.play().catch(() => {});
+      }
+    }
+
+    function renderQuiz() {
+      const questions = getActiveStory().quiz || [];
+      if (!questions.length) {
+        $('quiz-container').innerHTML = '<p class="text-xs text-slate-400 font-bold">لا توجد أسئلة مضافة لهذه القصة.</p>';
+        return;
+      }
+
+      $('quiz-container').innerHTML = questions.map((qItem, qIndex) => `
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+          <p class="font-black text-xs sm:text-sm text-[#1E3F66] mb-2">${escapeHTML(qItem.question)}</p>
+          <div class="space-y-1.5">
+            ${qItem.options.map((opt, oIndex) => `
+              <button onclick="checkQuizAnswer(${qIndex}, ${oIndex}, this)"
+                      class="quiz-opt-${qIndex} w-full text-right px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-xs font-bold text-[#1E3F66] hover:border-[#1E3F66]/40 transition">
+                ${escapeHTML(opt)}
+              </button>
+            `).join('')}
+          </div>
+          <p id="quiz-feedback-${qIndex}" class="hidden-section text-xs font-black mt-2"></p>
+        </div>
+      `).join('');
+    }
+
+    function checkQuizAnswer(qIndex, oIndex, btnElement) {
+      const isCorrect = oIndex === getActiveStory().quiz[qIndex].correct;
+      const feedback = $(`quiz-feedback-${qIndex}`);
+
+      document.querySelectorAll(`.quiz-opt-${qIndex}`).forEach(btn => {
+        btn.style.borderColor = '';
+        btn.style.backgroundColor = '#FFFFFF';
+      });
+
+      btnElement.style.borderColor = isCorrect ? '#1ABC9C' : '#F43F5E';
+      btnElement.style.backgroundColor = isCorrect ? '#E8F8F5' : '#FFF1F2';
+
+      feedback.textContent = isCorrect
+        ? 'أحسنت يا بطل! إجابة صحيحة ومميزة 🌟👏'
+        : 'حاول مرة أخرى يا بطل، فكّر في أحداث القصة 💡';
+      feedback.style.color = isCorrect ? '#16A085' : '#E11D48';
+      feedback.classList.remove('hidden-section');
+    }
+
+    function recordStoryWatched() {
+      const student = students.find(s => s.id === Number($('select-student-story').value));
+      if (!student) return;
+      student.storiesCount = (student.storiesCount || 0) + 1;
+      student.stars += 3;
+      saveAllData();
+      updateTotalStars();
+      renderPublicStarsBoard();
+      renderStudentsPortfolio();
+      showToast(`تم توثيق «${getActiveStory().title}» وإضافة 3 نجوم لـ ${student.name}`, '🎉');
+    }
+
+    /* =====================================================================
+       [ط] أوراق التلوين والطباعة A4
+       ===================================================================== */
+    function buildWorksheetSVG(ws) {
+      return `
+        <svg viewBox="0 0 240 175" class="w-full" fill="#FFFFFF" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="8" y="8" width="224" height="159" rx="14" stroke="#1E3F66" stroke-width="2.5" stroke-dasharray="6,4"/>
+          ${ws.svgInner}
+        </svg>
+      `;
+    }
+
+    function renderWorksheets() {
+      $('worksheets-grid').innerHTML = WORKSHEETS.map((ws, idx) => `
+        <div class="app-card flex flex-col justify-between gap-3">
+          <div>
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 mb-2.5">
+              ${buildWorksheetSVG(ws)}
+            </div>
+            <h4 class="font-black text-[#1E3F66] text-sm">${ws.title}</h4>
+            <p class="text-xs text-slate-500 font-bold mt-0.5">${ws.subtitle}</p>
+          </div>
+          <button onclick="printWorksheet(${idx})" class="btn-3d w-full bg-[#F4B41A] text-[#1E3F66] font-black text-xs py-2.5 rounded-xl">
+            طباعة ورقة العمل A4 🖨️
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function triggerPrintHTML(htmlContent) {
+      const area = $('print-area');
+      area.innerHTML = htmlContent;
+      area.classList.remove('hidden-section');
+      setTimeout(() => {
+        try { window.print(); } catch (e) {}
+        setTimeout(() => {
+          area.classList.add('hidden-section');
+          area.innerHTML = '';
+        }, 500);
+      }, 150);
+    }
+
+    function printElement(elementId) {
+      triggerPrintHTML($(elementId).outerHTML);
+    }
+
+    function printWorksheet(index) {
+      const ws = WORKSHEETS[index];
+      triggerPrintHTML(`
+        <div style="border:4px solid #1E3F66;border-radius:24px;padding:30px;text-align:center;max-width:720px;margin:0 auto;font-family:'Cairo',sans-serif;">
+          <div style="display:flex;justify-content:space-between;border-bottom:3px solid #F4B41A;padding-bottom:12px;margin-bottom:18px;">
+            <b style="color:#1E3F66;">بالفرح نقرأ — روضة الفرح 🇰🇼</b>
+            <span style="color:#16A085;font-weight:bold;">مبادرة «طفل يقرأ»</span>
+          </div>
+          <h2 style="color:#1E3F66;font-size:24px;margin-bottom:6px;">${ws.title}</h2>
+          <p style="color:#475569;font-size:14px;">${ws.subtitle}</p>
+          <div style="margin:32px auto;max-width:480px;">${buildWorksheetSVG(ws)}</div>
+          <div style="margin-top:48px;padding-top:16px;border-top:2px dashed #94A3B8;display:flex;justify-content:space-between;font-weight:bold;color:#1E3F66;font-size:15px;">
+            <span>اسم البطل/ة: ..............................</span>
+            <span>الفصل: ................</span>
+          </div>
+        </div>
+      `);
+    }
+
+    function recordColoringDone() {
+      const student = students.find(s => s.id === Number($('select-student-color').value));
+      if (!student) return;
+      student.coloringCount = (student.coloringCount || 0) + 1;
+      student.stars += 2;
+      saveAllData();
+      updateTotalStars();
+      renderPublicStarsBoard();
+      renderStudentsPortfolio();
+      showToast(`تم توثيق التلوين وإضافة نجمتين لـ ${student.name}`, '🎨');
+    }
+
+    /* =====================================================================
+       [ي] التعبير اللغوي وسرد القصة
+       ===================================================================== */
+    function renderVocabChips() {
+      const list = getActiveStory().vocab || ['التعاون', 'المشاركة', 'القراءة', 'الإبداع', 'النفع'];
+      $('vocab-chips').innerHTML = list.map(word => {
+        const isSelected = selectedVocabSet.has(word);
+        return `
+          <button onclick="toggleVocabWord('${escapeHTML(word)}')"
+                  class="border text-xs font-black px-3 py-1.5 rounded-full transition ${isSelected
+                    ? 'bg-[#1ABC9C] text-white border-[#1ABC9C]'
+                    : 'bg-[#F0F5FA] text-[#1E3F66] border-slate-200 hover:border-[#1E3F66]/30'}">
+            ${isSelected ? '✓ ' : '+ '}${escapeHTML(word)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleVocabWord(word) {
+      if (selectedVocabSet.has(word)) selectedVocabSet.delete(word);
+      else selectedVocabSet.add(word);
+      renderVocabChips();
+    }
+
+    function toggleRecordingSim() {
+      const btn = $('btn-record-sim');
+      if (!isRecording) {
+        isRecording = true;
+        recordSeconds = 0;
+        btn.style.backgroundColor = '#F43F5E';
+        btn.style.color = '#FFFFFF';
+        btn.textContent = '⏹ جاري الاستماع (0 ث)...';
+        recordInterval = setInterval(() => {
+          recordSeconds++;
+          btn.textContent = `⏹ جاري الاستماع (${recordSeconds} ث)...`;
+          if (recordSeconds >= 30) toggleRecordingSim();
+        }, 1000);
+      } else {
+        isRecording = false;
+        hasRecordedAudio = true;
+        clearInterval(recordInterval);
+        btn.style.backgroundColor = '#ECFDF5';
+        btn.style.color = '#047857';
+        btn.textContent = `✓ تم تسجيل الصوت (${recordSeconds} ث)`;
+        showToast('تم حفظ المقطع الصوتي بنجاح', '🎙️');
+      }
+    }
+
+    function saveExpressionLog() {
+      const student = students.find(s => s.id === Number($('select-student-expr').value));
+      if (!student) return;
+
+      const words = Array.from(selectedVocabSet);
+      const extraRaw = $('expr-extra-words').value.trim();
+      const retellText = $('expr-retell').value.trim();
+      const fluency = $('expr-fluency').value;
+
+      if (extraRaw) {
+        extraRaw.split(/[,،\s]+/).forEach(w => {
+          if (w.length > 1 && !words.includes(w)) words.push(w);
+        });
+      }
+
+      if (!words.length && !retellText) {
+        showToast('الرجاء اختيار مفردات أو كتابة ملخص سرد الطفل أولاً', '⚠️');
+        return;
+      }
+
+      const finalWords = words.length ? words : ['التعاون'];
+      const starsEarned = fluency === 'ممتاز' ? 3 : (fluency === 'جيد جداً' ? 2 : 1);
+
+      student.vocabCount = (student.vocabCount || 0) + finalWords.length;
+      student.stars += starsEarned;
+
+      expressionLogs.unshift({
+        childName: student.name,
+        classroom: student.classroom,
+        storyTitle: getActiveStory().title,
+        vocab: finalWords,
+        retell: retellText || `سرد الطفل أحداث قصة «${getActiveStory().title}» بأسلوبه الجميل.`,
+        fluency: fluency,
+        hasAudio: hasRecordedAudio
+      });
+
+      // إعادة تهيئة النموذج
+      selectedVocabSet.clear();
+      renderVocabChips();
+      $('expr-extra-words').value = '';
+      $('expr-retell').value = '';
+      isRecording = false;
+      hasRecordedAudio = false;
+      clearInterval(recordInterval);
+      const recBtn = $('btn-record-sim');
+      recBtn.textContent = '🎙️ تسجيل صوتي (30 ث)';
+      recBtn.style.backgroundColor = '';
+      recBtn.style.color = '';
+
+      saveAllData();
+      updateTotalStars();
+      renderPublicStarsBoard();
+      renderExpressionLogs();
+      renderStudentsPortfolio();
+      showToast(`تم إرسال مشاركة ${student.name} إلى ملف المعلمة وإضافة ${starsEarned} نجوم`, '✅');
+    }
+
+    function renderExpressionLogs() {
+      const countEl = $('expr-logs-count');
+      if (countEl) countEl.textContent = `إجمالي المشاركات: ${expressionLogs.length}`;
+
+      $('expression-logs-list').innerHTML = expressionLogs.map(log => `
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+          <div class="flex items-center justify-between gap-2">
+            <b class="text-sm text-[#1E3F66]">
+              ${escapeHTML(log.childName)}
+              <span class="text-xs text-slate-500 font-bold">(${escapeHTML(log.classroom)})</span>
+            </b>
+            <span class="bg-[#F4B41A]/30 text-[#1E3F66] text-[10px] font-black px-2.5 py-0.5 rounded-full">
+              ${escapeHTML(log.fluency)}
+            </span>
+          </div>
+          <div class="text-[11px] font-bold text-[#16A085] my-1">
+            📖 ${escapeHTML(log.storyTitle)}${log.hasAudio ? ' • 🔊 مرفق تسجيل صوتي' : ''}
+          </div>
+          <p class="text-xs font-semibold text-slate-700 mb-2 leading-relaxed">«${escapeHTML(log.retell)}»</p>
+          <div class="flex flex-wrap gap-1">
+            ${log.vocab.map(v => `<span class="bg-[#E8F8F5] text-[#16A085] text-[11px] font-black px-2 py-0.5 rounded-lg"># ${escapeHTML(v)}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =====================================================================
+       [ك] لوحة النجوم العامة وملف إنجاز الأطفال التفصيلي للمعلمات
+       ===================================================================== */
+    function renderPublicStarsBoard() {
+      $('public-stars-tabs').innerHTML = CLASSROOMS.map(cls => {
+        const isActive = cls === publicStarsTab;
+        return `
+          <button onclick="filterPublicStars('${cls}')"
+                  class="text-[11px] font-black px-2.5 py-1.5 rounded-xl transition ${isActive
+                    ? 'bg-[#1E3F66] text-[#F4B41A]'
+                    : 'bg-slate-100 text-[#1E3F66] hover:bg-slate-200'}">
+            ${cls}
+          </button>
+        `;
+      }).join('');
+
+      const list = students.filter(s => publicStarsTab === 'الكل' || s.classroom === publicStarsTab);
+      $('public-stars-grid').innerHTML = list.map(st => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-xl shrink-0">
+              ${st.avatar}
+            </div>
+            <div class="min-w-0">
+              <h4 class="font-black text-[#1E3F66] text-xs sm:text-sm truncate">${escapeHTML(st.name)}</h4>
+              <span class="inline-block text-[10px] font-bold text-[#16A085]">${escapeHTML(st.classroom)}</span>
+            </div>
+          </div>
+          <div class="bg-[#FFFBEB] border-2 border-[#F4B41A] rounded-xl px-2.5 py-1 font-black text-xs sm:text-sm text-[#1E3F66] shrink-0">
+            ${st.stars} ⭐
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterPublicStars(cls) {
+      publicStarsTab = cls;
+      renderPublicStarsBoard();
+    }
+
+    function renderClassroomTabs() {
+      $('classroom-tabs').innerHTML = CLASSROOMS.map(cls => {
+        const isActive = cls === selectedClassroomTab;
+        return `
+          <button onclick="filterClassroom('${cls}')"
+                  class="text-xs font-black px-3 py-2 rounded-xl transition ${isActive
+                    ? 'bg-[#1E3F66] text-[#F4B41A] shadow'
+                    : 'bg-slate-100 text-[#1E3F66] hover:bg-slate-200'}">
+            ${cls}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function filterClassroom(cls) {
+      selectedClassroomTab = cls;
+      renderClassroomTabs();
+      renderStudentsPortfolio();
+    }
+
+    function renderStudentsPortfolio() {
+      const recitedTotal = students.filter(s => s.recited).length;
+      $('recitation-summary').textContent = `🎤 المنجزون للإلقاء مع المعلمة: ${recitedTotal} من ${students.length} طفل`;
+
+      const filtered = students.filter(s => selectedClassroomTab === 'الكل' || s.classroom === selectedClassroomTab);
+
+      $('students-grid').innerHTML = filtered.map(st => `
+        <div class="app-card flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-12 h-12 rounded-2xl bg-[#F0F5FA] border border-slate-200 flex items-center justify-center text-2xl shrink-0">
+                  ${st.avatar}
+                </div>
+                <div>
+                  <h4 class="font-black text-[#1E3F66] text-sm">${escapeHTML(st.name)}</h4>
+                  <span class="inline-block bg-[#E8F8F5] text-[#16A085] text-[11px] font-black px-2.5 py-0.5 rounded-full mt-0.5">
+                    ${escapeHTML(st.classroom)}
+                  </span>
+                </div>
+              </div>
+              <div class="bg-[#FFFBEB] border-2 border-[#F4B41A] rounded-xl px-2.5 py-1 font-black text-sm text-[#1E3F66] shrink-0">
+                ${st.stars} ⭐
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 text-center bg-slate-50 rounded-2xl p-2.5 mt-3 border border-slate-100 text-xs font-black text-[#1E3F66]">
+              <div><span class="block text-[10px] text-slate-500 font-bold">القصص</span>${st.storiesCount || 0} 📖</div>
+              <div><span class="block text-[10px] text-slate-500 font-bold">التلوين</span>${st.coloringCount || 0} 🎨</div>
+              <div><span class="block text-[10px] text-slate-500 font-bold">المفردات</span>${st.vocabCount || 0} 🗣️</div>
+            </div>
+
+            ${st.recited ? `
+              <div class="mt-2.5 bg-[#E8F8F5] border border-[#1ABC9C] text-[#16A085] text-xs font-black rounded-xl py-1.5 text-center">
+                🎤 أنجز الإلقاء مع المعلمة ✓
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="giveStudentStar(${st.id})" class="btn-3d bg-[#F0F5FA] text-[#1E3F66] font-black text-[11px] py-2 rounded-xl">
+                نجمة ⭐
+              </button>
+              <button onclick="openCertificateModal(${st.id})" class="btn-3d bg-[#F4B41A] text-[#1E3F66] font-black text-[11px] py-2 rounded-xl">
+                شهادة 🏅
+              </button>
+              <button onclick="openQRModal(${st.id})" class="btn-3d bg-[#1E3F66] text-white font-black text-[11px] py-2 rounded-xl">
+                QR 🪪
+              </button>
+            </div>
+            <button onclick="toggleStudentRecitation(${st.id})"
+                    class="btn-3d w-full bg-white border-2 border-[#1ABC9C] text-[#16A085] font-black text-[11px] py-1.5 rounded-xl">
+              ${st.recited ? 'إلغاء إنجاز الإلقاء' : '🎤 تسجيل إنجاز الإلقاء'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function giveStudentStar(id) {
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      st.stars++;
+      saveAllData();
+      updateTotalStars();
+      renderPublicStarsBoard();
+      renderStudentsPortfolio();
+      showToast(`تمت إضافة نجمة تشجيعية لـ ${st.name}`, '⭐');
+    }
+
+    function toggleStudentRecitation(id) {
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      st.recited = !st.recited;
+      saveAllData();
+      renderStudentsPortfolio();
+      showToast(st.recited ? `تم تسجيل إنجاز الإلقاء لـ ${st.name}` : `تم إلغاء إنجاز الإلقاء لـ ${st.name}`, '🎤');
+    }
+
+    function openCertificateModal(id) {
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      $('cert-student-name').textContent = st.name;
+      $('cert-student-class').textContent = st.classroom;
+      $('cert-metrics').textContent = `⭐ ${st.stars} نجمة  •  📖 ${st.storiesCount || 0} قصص  •  🎨 ${st.coloringCount || 0} تلوين  •  🗣️ ${st.vocabCount || 0} مفردات` + (st.recited ? '  •  🎤 الإلقاء' : '');
+      openModal('cert');
+    }
+
+    function openQRModal(id) {
+      $('select-student-qr').value = id;
+      openModal('qr');
+    }
+
+    function updateQRCard() {
+      const st = students.find(s => s.id === Number($('select-student-qr').value));
+      if (!st) return;
+      $('qr-student-name').textContent = st.name;
+      $('qr-student-class').textContent = st.classroom;
+
+      const qrBox = $('qr-svg-container');
+      try {
+        const qr = qrcode(0, 'M');
+        qr.addData(window.location.href.split('#')[0]);
+        qr.make();
+        qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      } catch (e) {
+        qrBox.textContent = 'QR';
+      }
+    }
+
+    /* =====================================================================
+       [ل] لوحة المعلمة (القفل المشفر، إضافة قصة، إضافة طفل، تصدير/استيراد)
+       ===================================================================== */
+    // تجزئة SHA-256 لرمز المرور الافتراضي الخاص بالمعلمات (غير مخزن كنص صريح)
+    const DEFAULT_PIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+
+    // دالة تجزئة آمنة باستخدام Web Crypto API مع بديل احتياطي للتوافق مع جميع المتصفحات
+    async function hashPinValue(pinStr) {
+      const cleanPin = String(pinStr || '').trim();
+      try {
+        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+          const encoded = new TextEncoder().encode(cleanPin);
+          const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoded);
+          return Array.from(new Uint8Array(hashBuffer))
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join('');
+        }
+      } catch (e) {}
+
+      // دالة تجزئة بديلة في حال فتح الملف محلياً بدون سياق آمن HTTPS
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < cleanPin.length; i++) {
+        const ch = cleanPin.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 'fb_' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    function getStoredPinHash() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.pin);
+        // التحقق أن القيمة المحفوظة بصيغة تجزئة وليست نصاً قصيراً قديماً
+        if (saved && (saved.length === 64 || saved.startsWith('fb_'))) {
+          return saved;
+        }
+        return DEFAULT_PIN_HASH;
+      } catch (e) {
+        return DEFAULT_PIN_HASH;
+      }
+    }
+
+    async function unlockAdmin() {
+      const entered = $('admin-pin-input').value.trim();
+      if (!entered) {
+        showToast('الرجاء إدخال رمز المرور', '⚠️');
+        return;
+      }
+      const enteredHash = await hashPinValue(entered);
+      if (enteredHash === getStoredPinHash()) {
+        isTeacherUnlocked = true;
+        const portBtn = $('nav-btn-port');
+        if (portBtn) portBtn.textContent = '🔓 ملف المعلمات';
+        $('admin-lock-screen').classList.add('hidden-section');
+        $('admin-dashboard').classList.remove('hidden-section');
+        renderAdminStoriesList();
+      } else {
+        showToast('رمز المرور غير صحيح', '⚠️');
+      }
+    }
+
+    function openPortfolioFromAdmin() {
+      isTeacherUnlocked = true;
+      closeModal('admin');
+      switchSection('port');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function updateAdminPin() {
+      const newPin = $('new-pin-input').value.trim();
+      if (newPin.length < 4) {
+        showToast('يجب أن يتكون الرمز من 4 أرقام على الأقل', '⚠️');
+        return;
+      }
+      try {
+        const hashed = await hashPinValue(newPin);
+        localStorage.setItem(STORAGE_KEYS.pin, hashed);
+      } catch (e) {}
+      $('new-pin-input').value = '';
+      showToast('تم حفظ رمز المرور الجديد بصيغة مشفرة', '🔑');
+    }
+
+    function addNewStory() {
+      const title = $('new-story-title').value.trim();
+      const summary = $('new-story-summary').value.trim();
+      if (!title || !summary) {
+        showToast('الرجاء كتابة عنوان القصة وملخصها', '⚠️');
+        return;
+      }
+
+      const narrator = $('new-story-narrator').value.trim() || 'إعداد معلمات روضة الفرح';
+      const emoji = $('new-story-emoji').value;
+      const videoUrl = $('new-story-video').value.trim();
+      const qText = $('new-story-q').value.trim();
+      const options = [
+        $('new-story-a0').value.trim(),
+        $('new-story-a1').value.trim(),
+        $('new-story-a2').value.trim()
+      ].filter(Boolean);
+
+      const newStoryObj = {
+        id: 'story_' + Date.now(),
+        title: title,
+        narrator: narrator,
+        emoji: emoji,
+        videoUrl: videoUrl,
+        summary: summary,
+        moral: 'القيمة التربوية: ' + summary,
+        vocab: ['القراءة', 'التعاون', 'الفرح', 'الإبداع'],
+        scenes: [
+          { emoji: emoji, heading: title, body: summary }
+        ],
+        quiz: (qText && options.length > 1)
+          ? [{ question: '1. ' + qText, options: options, correct: 0 }]
+          : []
+      };
+
+      stories.unshift(newStoryObj);
+      activeStoryId = newStoryObj.id;
+      currentSceneIdx = 0;
+
+      saveAllData();
+      renderStoryPills();
+      renderActiveStory();
+      renderVocabChips();
+      renderAdminStoriesList();
+
+      ['new-story-title', 'new-story-narrator', 'new-story-video', 'new-story-summary', 'new-story-q', 'new-story-a0', 'new-story-a1', 'new-story-a2']
+        .forEach(id => { $(id).value = ''; });
+
+      showToast(`تم نشر «${title}» كقصة الأسبوع`, '🚀');
+    }
+
+    function addNewStudent() {
+      const name = $('new-student-name').value.trim();
+      if (!name) {
+        showToast('الرجاء إدخال اسم الطفل أولاً', '⚠️');
+        return;
+      }
+      const classroom = $('new-student-class').value;
+      const avatar = $('new-student-avatar').value;
+      const maxId = students.reduce((m, s) => Math.max(m, s.id), 0);
+
+      students.push({
+        id: maxId + 1,
+        name: name,
+        classroom: classroom,
+        storiesCount: 0,
+        coloringCount: 0,
+        vocabCount: 0,
+        stars: 1,
+        avatar: avatar,
+        recited: false
+      });
+
+      $('new-student-name').value = '';
+      saveAllData();
+      populateStudentDropdowns();
+      updateTotalStars();
+      renderPublicStarsBoard();
+      renderStudentsPortfolio();
+      showToast(`تمت إضافة البطل/ة «${name}» بنجاح`, '👶');
+    }
+
+    function renderAdminStoriesList() {
+      $('admin-stories-list').innerHTML = `
+        <h5 class="font-black text-xs text-[#1E3F66]">📚 القصص المنشورة حالياً (${stories.length}):</h5>
+        ${stories.map((st, idx) => `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+            <span>${escapeHTML(st.emoji)} ${escapeHTML(st.title)}</span>
+            ${stories.length > 1 ? `<button onclick="deleteStoryAt(${idx})" class="text-rose-600 font-black hover:underline">حذف</button>` : ''}
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function deleteStoryAt(index) {
+      openConfirmDialog('هل أنتِ متأكدة من حذف هذه القصة؟', () => {
+        stories.splice(index, 1);
+        activeStoryId = stories[0].id;
+        saveAllData();
+        renderStoryPills();
+        renderActiveStory();
+        renderAdminStoriesList();
+        showToast('تم حذف القصة', '🗑️');
+      });
+    }
+
+    // تصدير نسخة احتياطية JSON لمشاركة البيانات بين الأجهزة
+    function exportBackupJSON() {
+      const payload = {
+        app: 'بالفرح نقرأ — روضة الفرح',
+        exportedAt: new Date().toISOString(),
+        students: students,
+        stories: stories,
+        expressionLogs: expressionLogs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bilfarah-naqra-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل ملف النسخة الاحتياطية بنجاح', '📤');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.students)) students = data.students;
+          if (Array.isArray(data.stories) && data.stories.length) stories = data.stories;
+          if (Array.isArray(data.expressionLogs)) expressionLogs = data.expressionLogs;
+
+          activeStoryId = stories[0].id;
+          saveAllData();
+          populateStudentDropdowns();
+          updateTotalStars();
+          renderPublicStarsBoard();
+          renderStoryPills();
+          renderActiveStory();
+          renderExpressionLogs();
+          renderStudentsPortfolio();
+          renderAdminStoriesList();
+          showToast('تم استيراد البيانات وتحديث التطبيق بنجاح', '📥');
+        } catch (err) {
+          showToast('ملف النسخة الاحتياطية غير صالح', '⚠️');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openConfirmDialog(message, onConfirmCallback) {
+      $('confirm-message').textContent = message;
+      $('confirm-yes-btn').onclick = function () {
+        closeModal('confirm');
+        onConfirmCallback();
+      };
+      openModal('confirm');
+    }
+
+    function askResetData() {
+      openConfirmDialog('هل تريدين إعادة ضبط جميع بيانات الأطفال والنجوم للوضع الافتراضي؟', () => {
+        students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+        stories = JSON.parse(JSON.stringify(DEFAULT_STORIES));
+        expressionLogs = JSON.parse(JSON.stringify(DEFAULT_LOGS));
+        activeStoryId = stories[0].id;
+        saveAllData();
+        populateStudentDropdowns();
+        updateTotalStars();
+        renderPublicStarsBoard();
+        renderStoryPills();
+        renderActiveStory();
+        renderExpressionLogs();
+        renderStudentsPortfolio();
+        renderAdminStoriesList();
+        showToast('تمت إعادة ضبط البيانات بنجاح', '🔄');
+      });
+    }
+
+    /* =====================================================================
+       [م] توليد ملف Manifest للتثبيت على الجوال (PWA) وتشغيل التطبيق
+       ===================================================================== */
+    (function setupPWAManifest() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#1E3F66"/><text x="96" y="122" font-size="96" text-anchor="middle">📚</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'بالفرح نقرأ — روضة الفرح',
+          short_name: 'بالفرح نقرأ',
+          lang: 'ar',
+          dir: 'rtl',
+          display: 'standalone',
+          background_color: '#F8FAFC',
+          theme_color: '#1E3F66',
+          start_url: window.location.href.split('#')[0],
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      populateStudentDropdowns();
+      buildNavigation();
+      updateTotalStars();
+      renderPublicStarsBoard();
+      renderStoryPills();
+      renderActiveStory();
+      renderWorksheets();
+      renderVocabChips();
+      renderExpressionLogs();
+      renderClassroomTabs();
+      renderStudentsPortfolio();
+    });
+  </script>
+</body>
+</html>
